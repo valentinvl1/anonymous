@@ -1,0 +1,172 @@
+supported_languages:
+  - fr
+global_regex_flags: 26
+
+recognizers:
+  # Recognizers génériques avec contexte français
+  - name: CreditCardRecognizer
+    supported_languages:
+    - language: fr
+      context: [carte, crédit, credit, visa, mastercard, cb, amex, discover, jcb, diners, maestro, bancaire, paiement]
+    type: predefined
+
+  - name: EmailRecognizer
+    supported_languages:
+    - language: fr
+      context: [email, e-mail, courriel, mail, adresse, electronique, électronique, contact]
+    type: predefined
+
+  - name: PhoneRecognizer
+    supported_languages:
+    - language: fr
+      context: [téléphone, telephone, tél, tel, mobile, portable, fixe, numéro, numero, contact, fax]
+    type: predefined
+
+  - name: IpRecognizer
+    supported_languages:
+    - language: fr
+      context: [ip, adresse, réseau, reseau, serveur, ordinateur]
+    type: predefined
+
+  - name: UrlRecognizer
+    supported_languages:
+    - language: fr
+      context: [url, site, web, lien, adresse, internet, http, https, www]
+    type: predefined
+
+  - name: IbanRecognizer
+    supported_languages:
+    - language: fr
+      context: [iban, compte, bancaire, banque, virement, rib, bic, swift]
+    type: predefined
+
+  - name: DateRecognizer
+    supported_languages:
+    - language: fr
+      context: [date, né, nee, née, naissance, jour, mois, année, annee]
+    type: predefined
+
+  - name: CryptoRecognizer
+    supported_languages:
+    - language: fr
+      context: [crypto, bitcoin, btc, ethereum, eth, wallet, portefeuille]
+    type: predefined
+
+  - name: MacAddressRecognizer
+    type: predefined
+
+  # Recognizers custom pour entités françaises
+
+  # SIRET (14 chiffres)
+  - name: FrSiretRecognizer
+    supported_entity: FR_SIRET
+    type: custom
+    supported_languages:
+    - language: fr
+      context: [siret, entreprise, société, societe, établissement, etablissement, numero, numéro]
+    patterns:
+    - name: fr_siret_pattern
+      regex: '\b[0-9]{3}[\s]?[0-9]{3}[\s]?[0-9]{3}[\s]?[0-9]{5}\b'
+      score: 0.8
+
+  # SIREN (9 chiffres)
+  - name: FrSirenRecognizer
+    supported_entity: FR_SIREN
+    type: custom
+    supported_languages:
+    - language: fr
+      context: [siren, entreprise, société, societe, numero, numéro, immatriculation]
+    patterns:
+    - name: fr_siren_pattern
+      regex: '\b[0-9]{3}[\s]?[0-9]{3}[\s]?[0-9]{3}\b'
+      score: 0.7
+
+  # Numéro de Sécurité Sociale (15 chiffres)
+  - name: FrSocialSecurityRecognizer
+    supported_entity: FR_SOCIAL_SECURITY
+    type: custom
+    supported_languages:
+    - language: fr
+      context: [sécurité, securite, sociale, secu, sécu, nir, numéro, numero, assurance, maladie]
+    patterns:
+    - name: fr_social_security_pattern
+      regex: '[1-378][\s]?[0-9]{2}[\s]?[0-9]{2}[\s]?[0-9]{2}[\s]?[0-9]{3}[\s]?[0-9]{3}[\s]?[0-9]{2}'
+      score: 0.85
+
+  # Téléphone français (formats multiples)
+  - name: FrPhoneRecognizer
+    supported_entity: FR_PHONE_NUMBER
+    type: custom
+    supported_languages:
+    - language: fr
+      context: [téléphone, telephone, tél, tel, mobile, portable, fixe, numéro, numero, contact, fax, appel]
+    patterns:
+    - name: fr_phone_pattern_1
+      regex: '(?:(?:\+|00)33[\s]?|0)[1-9](?:[\s.-]*[0-9]){8}'
+      score: 0.8
+    - name: fr_phone_pattern_2
+      regex: '0[1-9](?:[\s.-]?[0-9]{2}){4}'
+      score: 0.75
+
+  # Code postal français (5 chiffres)
+  - name: FrPostalCodeRecognizer
+    supported_entity: FR_POSTAL_CODE
+    type: custom
+    supported_languages:
+    - language: fr
+      context: [code, postal, cp, adresse, ville, commune, département, departement, domicile, résidence, residence]
+    patterns:
+    - name: fr_postal_code_pattern
+      regex: '\b[0-9]{5}\b'
+      score: 0.5
+
+  # Adresse française (pattern de base)
+  - name: FrAddressRecognizer
+    supported_entity: FR_ADDRESS
+    type: custom
+    supported_languages:
+    - language: fr
+      context: [adresse, domicile, résidence, residence, habite, habitation, domicilié, domiciliée, domicilé, domiciliee]
+    patterns:
+    - name: fr_address_pattern
+      regex: '\d{1,4}\s+(?:rue|avenue|av|boulevard|bd|bld|impasse|imp|allée|allee|place|pl|chemin|route|rte|voie|square|quai|cour|passage|villa|cité|cite|esplanade|cours|promenade|lotissement|résidence|residence|hameau)\s+[\w\s]+,?\s*[0-9]{5}\s+[\w\s-]+'
+      score: 0.7
+
+  # Plaque d'immatriculation française (nouveau format SIV depuis 2009)
+  - name: FrLicensePlateRecognizer
+    supported_entity: FR_LICENSE_PLATE
+    type: custom
+    supported_languages:
+    - language: fr
+      context: [immatriculation, plaque, véhicule, vehicule, voiture, auto, carte, grise]
+    patterns:
+    - name: fr_license_plate_pattern_new
+      regex: '[A-Z]{2}[\s-]?[0-9]{3}[\s-]?[A-Z]{2}'
+      score: 0.75
+    - name: fr_license_plate_pattern_old
+      regex: '[0-9]{1,4}[\s-]?[A-Z]{1,3}[\s-]?[0-9]{2}'
+      score: 0.6
+
+  # RIB (Relevé d'Identité Bancaire) - Code Banque, Code Guichet, Numéro de compte, Clé RIB
+  - name: FrRibRecognizer
+    supported_entity: FR_RIB
+    type: custom
+    supported_languages:
+    - language: fr
+      context: [rib, relevé, releve, identité, identite, bancaire, banque, compte, virement, coordonnées, coordonnees, domiciliation]
+    patterns:
+    - name: fr_rib_pattern
+      regex: '[0-9]{5}[\s]?[0-9]{5}[\s]?[0-9]{11}[\s]?[0-9]{2}'
+      score: 0.8
+
+  # Numéro de TVA intracommunautaire français (FR + 11 chiffres)
+  - name: FrVatRecognizer
+    supported_entity: FR_VAT_NUMBER
+    type: custom
+    supported_languages:
+    - language: fr
+      context: [tva, taxe, valeur, ajoutée, ajoutee, intracommunautaire, numero, numéro, fiscal, identification]
+    patterns:
+    - name: fr_vat_pattern
+      regex: 'FR[\s]?[A-Z0-9]{2}[\s]?[0-9]{9}'
+      score: 0.8

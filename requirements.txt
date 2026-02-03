@@ -1,0 +1,14 @@
+# FastAPI et serveur
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+pydantic==2.9.2
+
+# Presidio
+presidio-analyzer==2.2.355
+presidio-anonymizer==2.2.355
+
+# spaCy (le modèle fr_core_news_lg sera téléchargé dans le Dockerfile)
+spacy==3.7.6
+
+# Dépendances utiles
+python-dotenv==1.0.1
