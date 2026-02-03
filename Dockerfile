@@ -26,9 +26,12 @@ RUN python -m spacy download fr_core_news_lg
 # Copier tout le code de l'application
 COPY . .
 
+# Copier et rendre exécutable le script entrypoint
+COPY entrypoint.sh /app/entrypoint.sh
+RUN chmod +x /app/entrypoint.sh
+
 # Exposer le port (Railway utilisera la variable d'environnement $PORT)
 EXPOSE 8000
 
-# Commande pour démarrer l'application
-# Railway définit automatiquement la variable $PORT
-CMD ["sh", "-c", "uvicorn app:app --host 0.0.0.0 --port ${PORT:-8000}"]
+# Utiliser le script entrypoint pour démarrer l'application
+ENTRYPOINT ["/app/entrypoint.sh"]
