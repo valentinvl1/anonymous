@@ -19,7 +19,7 @@ from presidio_anonymizer.entities import OperatorConfig
 # Configuration depuis variable d'environnement
 ANALYZER_CONF_FILE = os.environ.get(
     "ANALYZER_CONF_FILE",
-    "presidio_analyzer/conf/french_analyzer_full.yaml"
+    "presidio-analyzer/presidio_analyzer/conf/french_analyzer_full.yaml"
 )
 
 # Variables globales pour les engines
@@ -38,6 +38,13 @@ async def lifespan(app: FastAPI):
     print(f"🚀 Initialisation de Presidio avec la configuration : {ANALYZER_CONF_FILE}")
 
     try:
+        # Vérifier que le fichier de configuration existe
+        if not os.path.exists(ANALYZER_CONF_FILE):
+            print(f"⚠️  Fichier de configuration non trouvé : {ANALYZER_CONF_FILE}")
+            print(f"   Répertoire de travail : {os.getcwd()}")
+            print(f"   Contenu du répertoire : {os.listdir('.')}")
+            raise FileNotFoundError(f"Configuration file not found: {ANALYZER_CONF_FILE}")
+
         # Initialiser l'analyzer avec la configuration française
         provider = AnalyzerEngineProvider(analyzer_engine_conf_file=ANALYZER_CONF_FILE)
         analyzer = provider.create_engine()
@@ -47,9 +54,19 @@ async def lifespan(app: FastAPI):
 
         print("✅ Presidio initialisé avec succès")
         print(f"   - Langues supportées : {analyzer.supported_languages}")
-        print(f"   - Entités supportées : {analyzer.get_supported_entities(language='fr')}")
+
+        # Afficher les entités supportées pour chaque langue
+        for lang in analyzer.supported_languages:
+            try:
+                entities = analyzer.get_supported_entities(language=lang)
+                print(f"   - Entités supportées pour '{lang}' : {len(entities)} types")
+            except ValueError as e:
+                print(f"   ⚠️  Aucun recognizer pour la langue '{lang}': {e}")
+
     except Exception as e:
         print(f"❌ Erreur lors de l'initialisation de Presidio : {e}")
+        import traceback
+        traceback.print_exc()
         raise
 
     yield
