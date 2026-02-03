@@ -52,9 +52,6 @@ recognizers:
       context: [crypto, bitcoin, btc, ethereum, eth, wallet, portefeuille]
     type: predefined
 
-  - name: MacAddressRecognizer
-    type: predefined
-
   # Recognizers custom pour entités françaises
 
   # SIRET (14 chiffres)

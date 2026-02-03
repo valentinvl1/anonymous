@@ -92,9 +92,6 @@ recognizer_registry:
         context: [crypto, bitcoin, btc, ethereum, eth, wallet, portefeuille]
       type: predefined
 
-    - name: MacAddressRecognizer
-      type: predefined
-
     # SpacyRecognizer pour détecter PERSON, LOCATION via NER
     - name: SpacyRecognizer
       type: predefined
