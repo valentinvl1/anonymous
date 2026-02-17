@@ -130,6 +130,11 @@ class AnonymizeResponse(BaseModel):
     entity_count: int
 
 
+class SimpleAnonymizeRequest(BaseModel):
+    text: str = Field(..., description="Texte à anonymiser", min_length=1)
+    language: str = Field("fr", description="Code langue (ISO 639-1)")
+
+
 # Endpoints de l'API
 
 @app.get("/")
@@ -289,17 +294,18 @@ async def anonymize_text(request: AnonymizeRequest):
 
 
 @app.post("/anonymize/simple")
-async def anonymize_simple(text: str, language: str = "fr"):
+async def anonymize_simple(request: SimpleAnonymizeRequest):
     """
     Endpoint simplifié pour anonymiser rapidement un texte
     Retourne uniquement le texte anonymisé
+    Accepte JSON body avec 'text' et 'language'
     """
     try:
-        results = analyzer.analyze(text=text, language=language)
-        anonymized_result = anonymizer.anonymize(text=text, analyzer_results=results)
+        results = analyzer.analyze(text=request.text, language=request.language)
+        anonymized_result = anonymizer.anonymize(text=request.text, analyzer_results=results)
 
         return {
-            "original_length": len(text),
+            "original_length": len(request.text),
             "anonymized_text": anonymized_result.text,
             "anonymized_length": len(anonymized_result.text),
             "entities_found": len(results)
