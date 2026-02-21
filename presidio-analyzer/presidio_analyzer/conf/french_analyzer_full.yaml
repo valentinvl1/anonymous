@@ -161,6 +161,18 @@ recognizer_registry:
         regex: '\b[0-9]{5}\b'
         score: 0.5
 
+    # Ville dans contexte RCS/juridique
+    - name: FrRcsCityRecognizer
+      supported_entity: FR_RCS_CITY
+      type: custom
+      supported_languages:
+      - language: fr
+        context: [RCS, registre, commerce, sociétés, immatriculé, immatriculée, greffe, tribunal]
+      patterns:
+      - name: fr_rcs_city_pattern
+        regex: '(?:RCS|registre\s+du\s+commerce(?:\s+et\s+des\s+sociétés)?|immatriculée?|greffe|tribunal\s+de\s+commerce)\s+(?:de\s+|d['']|à\s+)?([A-ZÀ-ÿ][A-ZÀ-ÿ\s-]{2,30})'
+        score: 0.85
+
     # Adresse française (pattern de base)
     - name: FrAddressRecognizer
       supported_entity: FR_ADDRESS
@@ -169,9 +181,21 @@ recognizer_registry:
       - language: fr
         context: [adresse, domicile, résidence, residence, habite, habitation, domicilié, domiciliée, domicilé, domiciliee]
       patterns:
-      - name: fr_address_pattern
-        regex: '\d{1,4}\s+(?:rue|avenue|av|boulevard|bd|bld|impasse|imp|allée|allee|place|pl|chemin|route|rte|voie|square|quai|cour|passage|villa|cité|cite|esplanade|cours|promenade|lotissement|résidence|residence|hameau)\s+[\w\s]+,?\s*[0-9]{5}\s+[\w\s-]+'
+      - name: fr_address_full
+        regex: '\d{1,4}\s+(?:rue|avenue|av|boulevard|bd|impasse|imp|allée|place|pl|chemin|route|voie|square|quai)\s+[^,\n]{3,50}[\s,–-]+\d{5}\s+[A-ZÀ-ÿ][a-zà-ÿA-Z\s-]{2,40}'
         score: 0.7
+
+    # Adresse de siège social/domicile (haute confiance, MÊME entity_type que FR_ADDRESS)
+    - name: FrCompanyAddressRecognizer
+      supported_entity: FR_ADDRESS
+      type: custom
+      supported_languages:
+      - language: fr
+        context: [siège, social, domicile, établissement]
+      patterns:
+      - name: fr_company_address
+        regex: '(?:siège\s+social|domicile|établissement)\s*:\s*\d{1,4}\s+(?:rue|avenue|av|boulevard|bd|impasse|imp|allée|place|pl|chemin|route|voie|square|quai)\s+[^,\n]{3,50}[\s,–-]+\d{5}\s+[A-ZÀ-ÿ][a-zà-ÿA-Z\s-]{2,40}'
+        score: 0.9
 
     # Plaque d'immatriculation française (nouveau format SIV depuis 2009)
     - name: FrLicensePlateRecognizer
@@ -211,3 +235,33 @@ recognizer_registry:
       - name: fr_vat_pattern
         regex: 'FR[\s]?[A-Z0-9]{2}[\s]?[0-9]{9}'
         score: 0.8
+
+    # Formes juridiques françaises
+    - name: FrLegalFormRecognizer
+      supported_entity: FR_LEGAL_FORM
+      type: custom
+      supported_languages:
+      - language: fr
+        context: [société, societe, entreprise, forme, juridique, statut, immatriculation, raison, sociale, RCS, capital, siret, siren, kbis, greffe]
+      patterns:
+      - name: fr_legal_form_safe
+        regex: '\b(?:S\.?\s?A\.?\s?R\.?\s?L\.?|E\.?\s?U\.?\s?R\.?\s?L\.?|S\.?\s?A\.?\s?S\.?(?:\s?U\.?)?|S\.?\s?N\.?\s?C\.?|S\.?\s?C\.?\s?P\.?|S\.?\s?E\.?\s?L\.?(?:\s?A\.?)?(?:\s?S\.?|\s?U\.?\s?R\.?\s?L\.?|\s?A\.?\s?S\.?|\s?A\.?\s?F\.?\s?A\.?|\s?C\.?\s?A\.?)?|E\.?\s?A\.?\s?R\.?\s?L\.?|G\.?\s?A\.?\s?E\.?\s?C\.?|S\.?\s?C\.?\s?E\.?\s?A\.?|S\.?\s?C\.?\s?O\.?\s?[PI]\.?|S\.?\s?C\.?\s?I\.?\s?C\.?|G\.?\s?I\.?\s?E\.?)\b'
+        score: 0.75
+      - name: fr_legal_form_medium
+        regex: '\b(?:S\.?\s?C\.?\s?I\.?|E\.?\s?I\.?\s?R\.?\s?L\.?)\b'
+        score: 0.60
+      - name: fr_legal_form_highly_ambiguous
+        regex: '\b(?:S\.?\s?A\.?|E\.?\s?I\.?)\b'
+        score: 0.30
+
+    # Capital social (phrase entière)
+    - name: FrCapitalRecognizer
+      supported_entity: FR_CAPITAL
+      type: custom
+      supported_languages:
+      - language: fr
+        context: [capital, social, société, societe, euros, EUR, montant, fonds, immatriculée, immatriculee, RCS]
+      patterns:
+      - name: fr_capital_phrase
+        regex: '(?:^|[,;.]\s*|\s)(?:au\s+capital(?:\s+social)?|capital(?:\s+social)?)\s*(?:de\s+|:\s*)?[\d\s\u00A0\u202F.,]+(?:,\d{2})?\s*[kK]?\s*(?:€|EUR|euros?)(?:\s+(?:entièrement|partiellement)?\s*(?:libéré|versé|souscrit))?'
+        score: 0.80
