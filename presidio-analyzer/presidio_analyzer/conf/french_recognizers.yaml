@@ -167,3 +167,38 @@ recognizers:
     - name: fr_vat_pattern
       regex: 'FR[\s]?[A-Z0-9]{2}[\s]?[0-9]{9}'
       score: 0.8
+
+  # Formes juridiques françaises
+  - name: FrLegalFormRecognizer
+    supported_entity: FR_LEGAL_FORM
+    type: custom
+    supported_languages:
+    - language: fr
+      context: [société, societe, entreprise, forme, juridique, statut, immatriculation, raison, sociale, RCS, capital, siret, siren, kbis, greffe]
+    patterns:
+    # Pattern pour formes longues et moyennes (peu de risque de faux positifs)
+    - name: fr_legal_form_safe
+      regex: '\b(?:S\.?\s?A\.?\s?R\.?\s?L\.?|E\.?\s?U\.?\s?R\.?\s?L\.?|S\.?\s?A\.?\s?S\.?(?:\s?U\.?)?|S\.?\s?N\.?\s?C\.?|S\.?\s?C\.?\s?P\.?|S\.?\s?E\.?\s?L\.?(?:\s?A\.?)?(?:\s?S\.?|\s?U\.?\s?R\.?\s?L\.?|\s?A\.?\s?S\.?|\s?A\.?\s?F\.?\s?A\.?|\s?C\.?\s?A\.?)?|E\.?\s?A\.?\s?R\.?\s?L\.?|G\.?\s?A\.?\s?E\.?\s?C\.?|S\.?\s?C\.?\s?E\.?\s?A\.?|S\.?\s?C\.?\s?O\.?\s?[PI]\.?|S\.?\s?C\.?\s?I\.?\s?C\.?|G\.?\s?I\.?\s?E\.?)\b'
+      score: 0.75
+    # Pattern pour formes moyennement ambiguës (SCI, EIRL)
+    - name: fr_legal_form_medium
+      regex: '\b(?:S\.?\s?C\.?\s?I\.?|E\.?\s?I\.?\s?R\.?\s?L\.?)\b'
+      score: 0.60
+    # Pattern pour formes TRÈS ambiguës (SA, EI seulement)
+    # ATTENTION : Risque élevé de faux positifs avec "sa" (adjectif possessif)
+    # Score volontairement TRÈS BAS, sera boosté uniquement si context words présents
+    - name: fr_legal_form_highly_ambiguous
+      regex: '\b(?:S\.?\s?A\.?|E\.?\s?I\.?)\b'
+      score: 0.30
+
+  # Capital social (phrase entière)
+  - name: FrCapitalRecognizer
+    supported_entity: FR_CAPITAL
+    type: custom
+    supported_languages:
+    - language: fr
+      context: [capital, social, société, societe, euros, EUR, montant, fonds, immatriculée, immatriculee, RCS]
+    patterns:
+    - name: fr_capital_phrase
+      regex: '(?:^|[,;.]\s*|\s)(?:au\s+capital(?:\s+social)?|capital(?:\s+social)?)\s*(?:de\s+|:\s*)?[\d\s,.]+\s*[kK]?\s*(?:€|EUR|euros?)(?=\s*[,;.\)]|$)'
+      score: 0.80

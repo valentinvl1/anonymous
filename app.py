@@ -4,6 +4,7 @@ Optimisée pour le déploiement sur Railway
 """
 
 import os
+import re
 from typing import List, Optional
 from contextlib import asynccontextmanager
 
@@ -133,6 +134,7 @@ class AnonymizeResponse(BaseModel):
 class SimpleAnonymizeRequest(BaseModel):
     text: str = Field(..., description="Texte à anonymiser", min_length=1)
     language: str = Field("fr", description="Code langue (ISO 639-1)")
+    entreprise: Optional[str] = Field(None, description="Nom de l'entreprise à remplacer par <company>")
 
 
 # Endpoints de l'API
@@ -298,16 +300,32 @@ async def anonymize_simple(request: SimpleAnonymizeRequest):
     """
     Endpoint simplifié pour anonymiser rapidement un texte
     Retourne uniquement le texte anonymisé
-    Accepte JSON body avec 'text' et 'language'
+    Accepte JSON body avec 'text', 'language' et optionnellement 'entreprise'
     """
     try:
+        # Anonymisation standard Presidio
         results = analyzer.analyze(text=request.text, language=request.language)
         anonymized_result = anonymizer.anonymize(text=request.text, analyzer_results=results)
 
+        final_text = anonymized_result.text
+
+        # Post-traitement: Remplacement du nom d'entreprise si fourni
+        company = (request.entreprise or "").strip()
+        if company:
+            # Échapper les caractères spéciaux regex dans le nom d'entreprise
+            escaped_company = re.escape(company)
+            # Lookarounds pour éviter remplacements partiels (supporte AT&T, L'Oréal, etc.)
+            final_text = re.sub(
+                pattern=rf"(?<![\w]){escaped_company}(?![\w])",
+                repl="<company>",
+                string=final_text,
+                flags=re.IGNORECASE
+            )
+
         return {
             "original_length": len(request.text),
-            "anonymized_text": anonymized_result.text,
-            "anonymized_length": len(anonymized_result.text),
+            "anonymized_text": final_text,
+            "anonymized_length": len(final_text),
             "entities_found": len(results)
         }
 
