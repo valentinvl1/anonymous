@@ -21,6 +21,11 @@ class EmailRecognizer(PatternRecognizer):
             r"\b((([!#$%&'*+\-/=?^_`{|}~\w])|([!#$%&'*+\-/=?^_`{|}~\w][!#$%&'*+\-/=?^_`{|}~\.\w]{0,}[!#$%&'*+\-/=?^_`{|}~\w]))[@]\w+([-.]\w+)*\.\w+([-.]\w+)*)\b",
             0.5,
         ),
+        Pattern(
+            "Email with masked parts (Medium)",
+            r"\b\S+@\S+\.\w{2,}\b",
+            0.5,
+        ),
     ]
 
     CONTEXT = ["email"]
@@ -44,5 +49,12 @@ class EmailRecognizer(PatternRecognizer):
         )
 
     def validate_result(self, pattern_text: str):  # noqa: D102
+        # If the email contains already masked entities (e.g., <URL>, <DOMAIN>),
+        # skip strict FQDN validation as tldextract won't work
+        if "<" in pattern_text and ">" in pattern_text:
+            # Already contains masked entities, validation passes
+            return True
+
+        # Otherwise, perform standard FQDN validation
         result = tldextract.extract(pattern_text)
         return result.fqdn != ""

@@ -26,6 +26,10 @@ def entities():
          ((25, 43), (47, 72),),),
         # invalid email address
         ("my email is info@presidio.", 0, ()),
+        # partially masked emails (with already anonymized parts)
+        ("contact@la-<URL>.com", 1, ((0, 20),),),
+        ("send to contact@<DOMAIN>.fr", 1, ((8, 27),),),
+        ("email us at support@<ORGANIZATION>-tech.org", 1, ((12, 43),),),
         # fmt: on
     ],
 )
