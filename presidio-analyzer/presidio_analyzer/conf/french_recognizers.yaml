@@ -117,6 +117,18 @@ recognizers:
       regex: '\b[0-9]{5}\b'
       score: 0.5
 
+  # Ville dans contexte RCS/juridique
+  - name: FrRcsCityRecognizer
+    supported_entity: FR_RCS_CITY
+    type: custom
+    supported_languages:
+    - language: fr
+      context: [RCS, registre, commerce, sociétés, immatriculé, immatriculée, greffe, tribunal]
+    patterns:
+    - name: fr_rcs_city_pattern
+      regex: '(?:RCS|registre\s+du\s+commerce(?:\s+et\s+des\s+sociétés)?|immatriculée?|greffe|tribunal\s+de\s+commerce)\s+(?:de\s+|d['']|à\s+)?([A-ZÀ-ÿ][A-ZÀ-ÿ\s-]{2,30})'
+      score: 0.85
+
   # Adresse française (pattern de base)
   - name: FrAddressRecognizer
     supported_entity: FR_ADDRESS
@@ -125,9 +137,21 @@ recognizers:
     - language: fr
       context: [adresse, domicile, résidence, residence, habite, habitation, domicilié, domiciliée, domicilé, domiciliee]
     patterns:
-    - name: fr_address_pattern
-      regex: '\d{1,4}\s+(?:rue|avenue|av|boulevard|bd|bld|impasse|imp|allée|allee|place|pl|chemin|route|rte|voie|square|quai|cour|passage|villa|cité|cite|esplanade|cours|promenade|lotissement|résidence|residence|hameau)\s+[\w\s]+,?\s*[0-9]{5}\s+[\w\s-]+'
+    - name: fr_address_full
+      regex: '\d{1,4}\s+(?:rue|avenue|av|boulevard|bd|impasse|imp|allée|place|pl|chemin|route|voie|square|quai)\s+[^,\n]{3,50}[\s,–-]+\d{5}\s+[A-ZÀ-ÿ][a-zà-ÿA-Z\s-]{2,40}'
       score: 0.7
+
+  # Adresse de siège social/domicile (haute confiance, MÊME entity_type que FR_ADDRESS)
+  - name: FrCompanyAddressRecognizer
+    supported_entity: FR_ADDRESS
+    type: custom
+    supported_languages:
+    - language: fr
+      context: [siège, social, domicile, établissement]
+    patterns:
+    - name: fr_company_address
+      regex: '(?:siège\s+social|domicile|établissement)\s*:\s*\d{1,4}\s+(?:rue|avenue|av|boulevard|bd|impasse|imp|allée|place|pl|chemin|route|voie|square|quai)\s+[^,\n]{3,50}[\s,–-]+\d{5}\s+[A-ZÀ-ÿ][a-zà-ÿA-Z\s-]{2,40}'
+      score: 0.9
 
   # Plaque d'immatriculation française (nouveau format SIV depuis 2009)
   - name: FrLicensePlateRecognizer
@@ -200,5 +224,5 @@ recognizers:
       context: [capital, social, société, societe, euros, EUR, montant, fonds, immatriculée, immatriculee, RCS]
     patterns:
     - name: fr_capital_phrase
-      regex: '(?:^|[,;.]\s*|\s)(?:au\s+capital(?:\s+social)?|capital(?:\s+social)?)\s*(?:de\s+|:\s*)?[\d\s,.]+\s*[kK]?\s*(?:€|EUR|euros?)(?=\s*[,;.\)]|$)'
+      regex: '(?:^|[,;.]\s*|\s)(?:au\s+capital(?:\s+social)?|capital(?:\s+social)?)\s*(?:de\s+|:\s*)?[\d\s\u00A0\u202F.,]+(?:,\d{2})?\s*[kK]?\s*(?:€|EUR|euros?)(?:\s+(?:entièrement|partiellement)?\s*(?:libéré|versé|souscrit))?'
       score: 0.80

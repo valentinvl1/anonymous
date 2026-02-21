@@ -11,7 +11,7 @@ def french_analyzer():
     provider = RecognizerRegistryProvider(
         conf_file="presidio_analyzer/conf/french_recognizers.yaml"
     )
-    registry = provider.create_registry()
+    registry = provider.create_recognizer_registry()
 
     analyzer = AnalyzerEngine(registry=registry)
     return analyzer
@@ -280,3 +280,79 @@ class TestIntegration:
         # Should detect both
         assert "FR_LEGAL_FORM" in entities
         assert "FR_CAPITAL" in entities
+
+class TestFrCapitalVariants:
+    """Test cases for French capital recognizer variants."""
+
+    @pytest.mark.parametrize(
+        "text,expected_count",
+        [
+            # Espaces normaux
+            ("AU CAPITAL DE 10 000 EUROS\n    Siège social", 1),
+            # Point séparateur
+            ("au capital de 10.000 €", 1),
+            # Décimales
+            ("Capital social de 10 000,00 EUR", 1),
+            # Sans "de", juste ":"
+            ("Capital : 50 000 €", 1),
+            # Texte après montant
+            ("capital de 100 000 € entièrement libéré", 1),
+            # k€
+            ("Au capital de 150 k€", 1),
+            # Casse mixte
+            ("Au Capital Social De 10000 euros", 1),
+        ],
+    )
+    def test_fr_capital_variants(self, french_analyzer, text, expected_count):
+        """Test FR_CAPITAL with various formats."""
+        results = french_analyzer.analyze(
+            text=text, language="fr", entities=["FR_CAPITAL"], score_threshold=0.5
+        )
+        assert len(results) == expected_count, f"Failed for: {text}"
+
+
+class TestFrRcsCity:
+    """Test cases for French RCS city recognizer."""
+
+    @pytest.mark.parametrize(
+        "text,expected_count,expected_city",
+        [
+            ("REGISTRE DU COMMERCE ET DES SOCIÉTÉS DE GRENOBLE", 1, "GRENOBLE"),
+            ("RCS de Paris", 1, "Paris"),
+            ("immatriculée à LYON", 1, "LYON"),
+            ("Greffe de SAINT-ÉTIENNE", 1, "SAINT-ÉTIENNE"),
+            ("Tribunal de Commerce d'AIX-EN-PROVENCE", 1, "AIX-EN-PROVENCE"),
+        ],
+    )
+    def test_fr_rcs_city(self, french_analyzer, text, expected_count, expected_city):
+        """Test FR_RCS_CITY detection."""
+        results = french_analyzer.analyze(
+            text=text, language="fr", entities=["FR_RCS_CITY"], score_threshold=0.5
+        )
+        assert len(results) == expected_count
+        if expected_count > 0:
+            assert expected_city in text[results[0].start:results[0].end]
+
+
+class TestFrAddressContext:
+    """Test cases for French address with context."""
+
+    @pytest.mark.parametrize(
+        "text,expected_score_min",
+        [
+            # Sans contexte -> score 0.7
+            ("279 rue des écoles – 38410 vaulnaveys-le-haut", 0.6),
+            # Avec contexte "Siège social:" -> score 0.9
+            ("Siège social : 279 rue des écoles – 38410 vaulnaveys-le-haut", 0.85),
+            ("domicile : 12 avenue de la République, 75011 Paris", 0.85),
+        ],
+    )
+    def test_fr_address_context_score(self, french_analyzer, text, expected_score_min):
+        """Test FR_ADDRESS with and without context."""
+        results = french_analyzer.analyze(
+            text=text, language="fr", entities=["FR_ADDRESS"], score_threshold=0.5
+        )
+        assert len(results) >= 1
+        # Le score le plus élevé devrait être >= expected_score_min
+        max_score = max([r.score for r in results])
+        assert max_score >= expected_score_min, f"Expected score >= {expected_score_min}, got {max_score}"
